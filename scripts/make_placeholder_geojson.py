@@ -5,7 +5,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 YAML_PATH = ROOT / "cases" / "scenarios" / "case_22_konser_jis.yaml"
-OUT_PATH = ROOT / "visualizer" / "data" / "jis_network.placeholder.geojson"
+OUT_PATH = ROOT / "visualizer" / "data" / "jis_network.geojson"
 
 # Pusat peta: koordinat JIS (6.125306 S, 106.860111 E)
 CENTER_LAT, CENTER_LNG = -6.125306, 106.860111

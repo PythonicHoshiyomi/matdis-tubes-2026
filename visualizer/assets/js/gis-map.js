@@ -2,7 +2,7 @@
   'use strict';
 
   const CFG = {
-    geoUrl: 'data/jis_network.placeholder.geojson',
+    geoUrl: 'data/jis_network.geojson',
     resultUrl: '../output/maxflow_case22.json',
     center: [-6.125306, 106.860111], // JIS
     zoom: 15,

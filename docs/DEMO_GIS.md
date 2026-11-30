@@ -36,7 +36,7 @@ python -m scripts.run_maxflow --repeat 5 --json output/maxflow_case22.json
 
 | Bagian | Sumber | Status |
 |---|---|---|
-| Topologi & kapasitas | `visualizer/data/jis_network.placeholder.geojson` (nama file lama; isinya sudah diperbarui Giza) | 22 titik dan 29 ruas, kapasitas sama dengan YAML |
+| Topologi & kapasitas | `visualizer/data/jis_network.geojson` | 22 titik dan 29 ruas, kapasitas sama dengan YAML |
 | Posisi titik | disusun Giza mengikuti ilustrasi graf | **Skematik**, bukan hasil survei. Hanya V22 (JIS) di koordinat resmi |
 | Bentuk ruas jalan | rute OpenStreetMap, profil jalan kaki | Beberapa ruas berbelok jauh karena rute pejalan kaki |
 | Hasil algoritma | `output/maxflow_case22.json` | Asli (hasil Python) |
