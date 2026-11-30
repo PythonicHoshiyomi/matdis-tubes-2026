@@ -282,7 +282,7 @@ Repository ini men-deploy **Web GIS visualizer** sebagai situs statis; simulator
 
 1. Import repository ini di [Vercel](https://vercel.com/new).
 2. Gunakan root repository sebagai **Root Directory** dan **Other** sebagai Framework Preset.
-3. Biarkan Build Command kosong. Konfigurasi `vercel.json` mengarahkan `/` ke Web GIS di `visualizer/gis.html`.
+3. Biarkan Build Command kosong. Konfigurasi `vercel.json` mengalihkan `/` ke Web GIS di `visualizer/gis.html`, supaya URL stylesheet dan script relatif tetap benar.
 4. Deploy. Visualizer juga dapat dibuka melalui `/visualizer/index.html`.
 
 Konfigurasi mempertahankan file GeoJSON dan hasil max-flow yang digunakan visualizer, tanpa mengirim folder kode Python dan pengujian ke deployment.
