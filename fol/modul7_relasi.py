@@ -16,7 +16,8 @@ def tambah_fakta(prolog):
     prolog.assertz("dominasi_moda(v22, kendaraan_pribadi_dan_ojol)")  # F08
 
     # F09-F10 (Tania)
-
+    prolog.assertz("kantong_parkir_terbatas(v03)")  # F09
+    prolog.assertz("kedatangan_serentak(gerbang(v01), tujuan(v22), pemicu(gate_14_00))")  # F10
 
 def tambah_aturan(prolog):
     # R1 (Jocelyn)
@@ -28,6 +29,13 @@ def tambah_aturan(prolog):
     )
 
     # R2 (Tania)
+    prolog.assertz(
+        "tekanan_akses_jis(S, X, Y) :- "
+        "skenario(S, ruas(X, Y), kapasitas(awal(A), baru(B))), "
+        "B < A, "
+        "kedatangan_serentak(gerbang(_), tujuan(Y), _)"
+    )
+    
     # R3 (Dava)
     prolog.assertz(
         "gangguan_samping(S, X, Y) :- skenario(S, ruas(X, Y), kapasitas(awal(A), baru(B))), B < A, ojol_berhenti(X, Y), parkir_liar(ruas(X, Y), _)"
@@ -52,6 +60,33 @@ def uji_r1(prolog):
     assert solusi == [{"S": "event2", "X": "v10", "Y": "v09"}]
 
 
+def uji_r2(prolog):
+    for nomor, (goal, prediksi) in enumerate(
+        [
+            ("tekanan_akses_jis(event1, v06, v22)", True),
+            ("tekanan_akses_jis(event2, v10, v09)", False),
+            ("tekanan_akses_jis(event2, v06, v22)", False),
+        ],
+        5,
+    ):
+        aktual = bool(list(prolog.query(goal)))
+        print(f"Uji {nomor} | {goal} -> {aktual}")
+        assert aktual == prediksi, f"Prediksi berbeda untuk {goal}"
+
+    solusi = list(prolog.query("tekanan_akses_jis(S, X, Y)"))
+    print("Uji 8 | tekanan_akses_jis(S, X, Y) ->", solusi)
+    assert solusi == [{"S": "event1", "X": "v06", "Y": "v22"}]
+
+    # Query mengambil nilai struktur kapasitas (termasuk kapasitas 0 pada event1)
+    kapasitas_skenario = list(
+        prolog.query("skenario(S, ruas(X, Y), kapasitas(awal(A), baru(B)))")
+    )
+    print("Query struktur kapasitas ->", kapasitas_skenario)
+    assert kapasitas_skenario == [
+        {"S": "event1", "X": "v06", "Y": "v22", "A": 1500, "B": 0},
+        {"S": "event2", "X": "v10", "Y": "v09", "A": 1600, "B": 600},
+    ]
+
 if __name__ == "__main__":
     prolog = Prolog()
     # Skenario bersama
@@ -64,3 +99,7 @@ if __name__ == "__main__":
     ]
     uji_r1(prolog)
     print("F08 dan keempat uji R1 sesuai prediksi.")
+    uji_r2(prolog)
+    print("Keempat uji R2 dan query struktur kapasitas sesuai prediksi.")
+
+ 
