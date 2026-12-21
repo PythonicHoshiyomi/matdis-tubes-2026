@@ -1,19 +1,21 @@
 """Modul 7 - Relasi dan inferensi akses JIS (kelompok)."""
+
 from pyswip import Prolog
 
 
 def tambah_fakta(prolog):
     # F01-F03 (Dava)
+    prolog.assertz("lonjakan_pejalan_kaki(v06)")  # F01
+    prolog.assertz("ojol_berhenti(v10, v09)")  # F02
+    prolog.assertz("parkir_liar(ruas(v10, v09), kapasitas(awal(1600), baru(600)))")  # F03
 
-
-    # F04-F06 (Giza) 
-    
+    # F04-F06 (Giza)
 
     # F07-F08 (Jocelyn)
     prolog.assertz("penyempitan(ruas(v10, v09), skenario(event2))")  # F07
     prolog.assertz("dominasi_moda(v22, kendaraan_pribadi_dan_ojol)")  # F08
 
-    # F09-F10 (Tania) 
+    # F09-F10 (Tania)
 
 
 def tambah_aturan(prolog):
@@ -26,15 +28,21 @@ def tambah_aturan(prolog):
     )
 
     # R2 (Tania)
-    # R3 (Dava) 
+    # R3 (Dava)
+    prolog.assertz(
+        "gangguan_samping(S, X, Y) :- skenario(S, ruas(X, Y), kapasitas(awal(A), baru(B))), B < A, ojol_berhenti(X, Y), parkir_liar(ruas(X, Y), _)"
+    )
 
 
 def uji_r1(prolog):
-    for nomor, (goal, prediksi) in enumerate([
-        ("ruas_menyempit_aktif(event2, v10, v09)", True),
-        ("ruas_menyempit_aktif(event1, v06, v22)", False),
-        ("ruas_menyempit_aktif(event1, v10, v09)", False),
-    ], 1):
+    for nomor, (goal, prediksi) in enumerate(
+        [
+            ("ruas_menyempit_aktif(event2, v10, v09)", True),
+            ("ruas_menyempit_aktif(event1, v06, v22)", False),
+            ("ruas_menyempit_aktif(event1, v10, v09)", False),
+        ],
+        1,
+    ):
         aktual = bool(list(prolog.query(goal)))
         print(f"Uji {nomor} | {goal} -> {aktual}")
         assert aktual == prediksi, f"Prediksi berbeda untuk {goal}"
