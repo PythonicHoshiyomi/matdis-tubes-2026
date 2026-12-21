@@ -8,6 +8,10 @@ prolog.assertz("pintu_masuk_jis_terbatas")        # F06 – MACHINE (Giza)
 prolog.assertz("kantong_parkir_terbatas") # F09 - MATERIAL (Tania)
 prolog.assertz("kedatangan_serentak") # F10 - ENVIRONMENT (Tania)
 
+prolog.assertz("penyempitan_danau_sunter_barat")  # F07 - MACHINE (Jocelyn)
+prolog.assertz("dominasi_kendaraan_pribadi_dan_ojol")  # F08 - MATERIAL (Jocelyn)
+
+prolog.assertz("risiko_kepadatan_meningkat :- penyempitan_danau_sunter_barat, dominasi_kendaraan_pribadi_dan_ojol")  # R2 (Jocelyn)
 prolog.assertz("bottleneck_akses_stadion :- sterilisasi_drop_off_vvip, pintu_masuk_jis_terbatas") # R1 (Giza)
 prolog.assertz("kepadatan_akses :- kedatangan_serentak, kapasitas_ruas_jalan_terbatas") # R3 (Tania)
 
