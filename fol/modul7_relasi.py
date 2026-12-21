@@ -29,6 +29,13 @@ def tambah_aturan(prolog):
     )
 
     # R2 (Tania)
+    prolog.assertz(
+        "tekanan_akses_jis(S, X, Y) :- "
+        "skenario(S, ruas(X, Y), kapasitas(awal(A), baru(B))), "
+        "B < A, "
+        "kedatangan_serentak(gerbang(_), tujuan(Y), _)"
+    )
+    
     # R3 (Dava)
     prolog.assertz(
         "gangguan_samping(S, X, Y) :- skenario(S, ruas(X, Y), kapasitas(awal(A), baru(B))), B < A, ojol_berhenti(X, Y), parkir_liar(ruas(X, Y), _)"
