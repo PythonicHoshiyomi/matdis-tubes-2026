@@ -16,7 +16,8 @@ def tambah_fakta(prolog):
     prolog.assertz("dominasi_moda(v22, kendaraan_pribadi_dan_ojol)")  # F08
 
     # F09-F10 (Tania)
-
+    prolog.assertz("kantong_parkir_terbatas(v03)")  # F09
+    prolog.assertz("kedatangan_serentak(gerbang(v01), tujuan(v22), pemicu(gate_14_00))")  # F10
 
 def tambah_aturan(prolog):
     # R1 (Jocelyn)
