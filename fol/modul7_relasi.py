@@ -87,6 +87,24 @@ def uji_r2(prolog):
         {"S": "event2", "X": "v10", "Y": "v09", "A": 1600, "B": 600},
     ]
 
+    
+def uji_r3(prolog):
+    for nomor, (goal, prediksi) in enumerate(
+        [
+            ("gangguan_samping(event2, v10, v09)", True),
+            ("gangguan_samping(event1, v06, v22)", False),
+            ("gangguan_samping(event1, v10, v09)", False),
+        ],
+        1,
+    ):
+        aktual = bool(list(prolog.query(goal)))
+        print(f"Uji {nomor} | {goal} -> {aktual}")
+        assert aktual == prediksi, f"Prediksi berbeda untuk {goal}"
+
+    solusi = list(prolog.query("gangguan_samping(S, X, Y)"))
+    print("Uji 4 | gangguan_samping(S, X, Y) ->", solusi)
+    assert solusi == [{"S": "event2", "X": "v10", "Y": "v09"}]
+
 if __name__ == "__main__":
     prolog = Prolog()
     # Skenario bersama
@@ -101,5 +119,5 @@ if __name__ == "__main__":
     print("F08 dan keempat uji R1 sesuai prediksi.")
     uji_r2(prolog)
     print("Keempat uji R2 dan query struktur kapasitas sesuai prediksi.")
-
- 
+    uji_r3(prolog)
+    print("Keempat uji R3 sesuai prediksi.")
