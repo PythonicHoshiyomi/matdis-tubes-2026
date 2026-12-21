@@ -10,7 +10,9 @@ def tambah_fakta(prolog):
     prolog.assertz("parkir_liar(ruas(v10, v09), kapasitas(awal(1600), baru(600)))")  # F03
 
     # F04-F06 (Giza)
-
+    prolog.assertz("sterilisasi_drop_off_vvip(v06, v22)") # F04 
+    prolog.assertz("kapasitas_ruas_terbatas(ruas(v06, v22), kapasitas(awal(1500), baru(0)))") # F05 
+    prolog.assertz("pintu_masuk_jis_terbatas(tujuan(v22), gerbang(v19, v20, v21), total_kapasitas(3100))") # F06 
     # F07-F08 (Jocelyn)
     prolog.assertz("penyempitan(ruas(v10, v09), skenario(event2))")  # F07
     prolog.assertz("dominasi_moda(v22, kendaraan_pribadi_dan_ojol)")  # F08
