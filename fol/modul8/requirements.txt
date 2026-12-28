@@ -1,0 +1,3 @@
+# SWI-Prolog harus terpasang di sistem untuk menjalankan PySwip.
+pyswip==0.3.3
+streamlit==1.69.0
