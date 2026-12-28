@@ -1,9 +1,42 @@
 import streamlit as st
+from pathlib import Path
+from pyswip import Prolog
 
 st.set_page_config(layout="wide", page_title="GUI Inferensi JIS - FOL")
 
 # --- 1. SETUP DAN INISIALISASI PROLOG ---
-# [Bagian Dava: pemuatan KB 'prolog_kb.pl' dengan session_state dan cek file]
+# Bagian Dava: Memuat KB dengan session_state dan pengecekan file
+
+KB_PATH = Path(__file__).parent / "prolog_kb.pl"
+
+if "prolog" not in st.session_state:
+    st.session_state.prolog = None
+
+if "kb_loaded" not in st.session_state:
+    st.session_state.kb_loaded = False
+
+# Memeriksa keberadaan file Knowledge Base
+if not KB_PATH.exists():
+    st.error(f"File Knowledge Base tidak ditemukan: {KB_PATH}")
+
+else:
+    # Memuat KB jika belum pernah dimuat
+    if not st.session_state.kb_loaded:
+        try:
+            prolog = Prolog()
+            prolog.consult(str(KB_PATH))
+
+            st.session_state.prolog = prolog
+            st.session_state.kb_loaded = True
+
+        except Exception as e:
+            st.session_state.prolog = None
+            st.session_state.kb_loaded = False
+            st.error(f"Gagal memuat Knowledge Base: {e}")
+
+# Menampilkan status pemuatan KB
+if st.session_state.kb_loaded:
+    st.success("Knowledge Base berhasil dimuat.")
 
 # --- 2. DEFINISI INFERENSI/QUERY (Bagian Tania: 5 Tombol Q1-Q5) ---
 inferensi_list = [
