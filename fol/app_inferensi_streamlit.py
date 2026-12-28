@@ -18,13 +18,16 @@ if "kb_loaded" not in st.session_state:
 # Memeriksa keberadaan file Knowledge Base
 if not KB_PATH.exists():
     st.error(f"File Knowledge Base tidak ditemukan: {KB_PATH}")
+    st.stop()
 
 else:
     # Memuat KB jika belum pernah dimuat
-    if not st.session_state.kb_loaded:
+    if not st.session_state.kb_loaded or "sumber_kb" not in st.session_state:
         try:
             prolog = Prolog()
-            prolog.consult(str(KB_PATH))
+            sumber_kb = KB_PATH.read_text(encoding="utf-8")
+            prolog.consult(str(KB_PATH), catcherrors=True)
+            st.session_state.sumber_kb = sumber_kb
 
             st.session_state.prolog = prolog
             st.session_state.kb_loaded = True
@@ -34,9 +37,8 @@ else:
             st.session_state.kb_loaded = False
             st.error(f"Gagal memuat Knowledge Base: {e}")
 
-# Menampilkan status pemuatan KB
-if st.session_state.kb_loaded:
-    st.success("Knowledge Base berhasil dimuat.")
+if not st.session_state.kb_loaded:
+    st.stop()
 
 # --- 2. DEFINISI INFERENSI/QUERY (Bagian Tania: 5 Tombol Q1-Q5) ---
 inferensi_list = [
@@ -77,7 +79,9 @@ col_kb, col_query = st.columns([1, 2])
 
 with col_kb:
     st.header("Knowledge Base (KB)")
-    # [Bagian Jocelyn: tampilkan isi file prolog_kb.pl dan status pemuatan]
+    # Jocelyn: tampilkan sumber yang sama dengan yang dimuat oleh Prolog.
+    st.success(f"{KB_PATH.name} berhasil dimuat.")
+    st.code(st.session_state.sumber_kb, language="prolog", wrap_lines=True)
 
 with col_query:
     st.header("Uji Inferensi Rantai Penalaran (FOL)")

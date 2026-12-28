@@ -15,13 +15,35 @@ kapasitas(danau_sunter_barat, awal, 1600).
 kapasitas(danau_sunter_barat, event1, 1600).
 kapasitas(danau_sunter_barat, event2, 600).
 
+% Fakta tambahan (Jocelyn)
+% F09-F11
+skenario(awal).
+skenario(event1).
+skenario(event2).
+
+% F12-F13 | Asumsi penyebab gangguan pada Event 2
+parkir_liar(danau_sunter_barat, event2).
+antrean_ojol(danau_sunter_barat, event2).
+
+% F14 | Cuplikan Min-Cut untuk Q4, bukan daftar seluruh ruas
+masuk_min_cut(danau_sunter_barat, event2).
+
 % Rule 1: Menentukan ruas yang ditutup total
 ditutup_total(X, S) :-
     ruas(X, _, _),
     kapasitas(X, S, 0).
 
-% --- [Giza]    kapasitas_menurun(X, S)
-% --- [Jocelyn] hambatan_samping(X, S) dan fakta parkir liar / antrean ojol
+% Rule 2: Perbandingan dengan kondisi awal sesuai formulasi FOL Giza
+kapasitas_menurun(X, S) :-
+    ruas(X, _, _),
+    kapasitas(X, awal, K0),
+    kapasitas(X, S, K1),
+    K1 < K0.
+
+% Rule 3 (Jocelyn): Parkir liar dan antrean ojol pada ruas dan skenario yang sama
+hambatan_samping(X, S) :-
+    parkir_liar(X, S),
+    antrean_ojol(X, S).
 
 % Rule 4 (Tania): Gangguan kapasitas jika ada hambatan samping dan kapasitas menurun
 gangguan_kapasitas(X, S) :-
