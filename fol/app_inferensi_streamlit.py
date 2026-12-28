@@ -71,6 +71,14 @@ inferensi_list = [
 
 # [Bagian Giza: fungsi run_query(query) untuk menampilkan hasil, hasil kosong, dan error]
 
+def run_query(query):
+    """Jalankan query Prolog dan kembalikan hasil yang siap ditampilkan."""
+    try:
+        results = list(st.session_state.prolog.query(query))
+        return results if results else "Tidak ada solusi."
+    except Exception as e:
+        return f"Query gagal: {e}"
+
 # --- 3. TAMPILAN APLIKASI STREAMLIT ---
 st.title("Logic Programming GUI: Analisis Akses Lalu Lintas JIS (FOL)")
 st.markdown("---")
