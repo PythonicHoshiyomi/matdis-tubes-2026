@@ -1,11 +1,11 @@
-% Knowledge Base JIS - Bagian Dava (Modul 8 Tugas B)
+% Knowledge Base JIS - Upgraded (Integrasi Bagian Giza)
 % Sumber: case_22_konser_jis.yaml dan maxflow_case22.json
 
-% Fakta ruas jalan
+% F01-F02 | Fakta ruas jalan
 ruas(martadinata, v06, v22).
 ruas(danau_sunter_barat, v10, v09).
 
-% Fakta kapasitas jalan (kendaraan/jam)
+% F03-F08 | Fakta kapasitas jalan (kendaraan/jam)
 % Event 2 merupakan kondisi lanjutan dari Event 1.
 kapasitas(martadinata, awal, 1500).
 kapasitas(martadinata, event1, 0).
@@ -27,6 +27,13 @@ antrean_ojol(danau_sunter_barat, event2).
 
 % F14 | Cuplikan Min-Cut untuk Q4, bukan daftar seluruh ruas
 masuk_min_cut(danau_sunter_barat, event2).
+
+% ---- Slot Fakta Baru Dava (F15-F16) & Jocelyn ----
+
+% Fakta tambahan (Giza) | Asumsi kebijakan evaluasi (ambang penurunan kritis dalam %)
+% Penomoran sementara: sesuaikan dengan urutan final setelah Dava & Jocelyn masuk.
+ambang_penurunan_kritis(event1, 50).
+ambang_penurunan_kritis(event2, 50).
 
 % Rule 1: Menentukan ruas yang ditutup total
 ditutup_total(X, S) :-
@@ -54,3 +61,14 @@ gangguan_kapasitas(X, S) :-
 prioritas_hambatan_samping(X, S) :-
     gangguan_kapasitas(X, S),
     masuk_min_cut(X, S).
+
+% Rule 6 (Giza): Penurunan kapasitas kritis bila turun >= ambang persen dari kondisi awal
+% Perkalian silang dipakai agar bebas galat pembulatan float dan bebas pembagian nol.
+penurunan_kritis(X, S) :-
+    kapasitas_menurun(X, S),
+    kapasitas(X, awal, K0),
+    kapasitas(X, S, K1),
+    ambang_penurunan_kritis(S, Persen),
+    100 * (K0 - K1) >= Persen * K0.
+
+% ---- Slot Rule 7 (Jocelyn) & Rule 8 (Tania) ----
