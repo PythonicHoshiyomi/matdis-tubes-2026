@@ -115,7 +115,7 @@ def run_query(query):
         return f"Query gagal: {e}"
 
 
-def display_query_result(result):
+def tampilkan_hasil(result):
     """Tampilkan hasil query dengan status yang sesuai."""
     if result == "TIDAK VALID":
         st.warning("TIDAK VALID — query tidak menemukan solusi.")
@@ -150,16 +150,14 @@ with col_query:
                 result = run_query(item["query"])
                 st.markdown(f"**Query:** `{item['query']}`")
                 st.markdown("**Hasil:**")
-                display_query_result(result)
+                tampilkan_hasil(result)
 
     # Bagian Tania: kolom query kustom
     st.markdown("---")
     st.subheader("Uji Query Kustom")
-    custom_query = st.text_input(
-        "Masukkan Query Prolog Anda (cth: kapasitas(X, event2, C))"
-    )
+    custom_query = st.text_input("Masukkan Query Prolog Anda")
     if st.button("JALANKAN QUERY KUSTOM"):
         if custom_query:
             result = run_query(custom_query)
             st.markdown("**Hasil Query Kustom:**")
-            display_query_result(result)
+            tampilkan_hasil(result)
