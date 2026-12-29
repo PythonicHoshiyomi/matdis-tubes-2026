@@ -2,31 +2,42 @@ import streamlit as st
 from pathlib import Path
 from pyswip import Prolog
 
-st.set_page_config(layout="wide", page_title="GUI Inferensi JIS - FOL")
+st.set_page_config(layout="wide", page_title="Analisis Inferensi Kebijakan JIS")
 
 # --- 1. SETUP DAN INISIALISASI PROLOG ---
-# Bagian Dava: Memuat KB dengan session_state dan pengecekan file
+# Bagian Dava: Memuat KB dengan session_state dan pengecekan file.
+# Streamlit menjalankan ulang seluruh skrip setiap kali tombol diklik.
+# Karena itu, objek Prolog disimpan di st.session_state agar KB tidak
+# dimuat berulang kali dan fakta tidak terdaftar ganda.
 
+# Jalur KB dihitung dari lokasi file ini (__file__), bukan dari folder kerja,
+# sehingga aplikasi tetap menemukan prolog_kb.pl walaupun file di-rename,
+# dipindah folder, atau dijalankan dari direktori lain.
 KB_PATH = Path(__file__).parent / "prolog_kb.pl"
 
+# Menyiapkan penanda status di session_state pada kunjungan pertama.
 if "prolog" not in st.session_state:
     st.session_state.prolog = None
 
 if "kb_loaded" not in st.session_state:
     st.session_state.kb_loaded = False
 
-# Memeriksa keberadaan file Knowledge Base
+# Memeriksa keberadaan file Knowledge Base.
+# Jika berkas tidak ada, tampilkan pesan yang jelas lalu hentikan aplikasi.
 if not KB_PATH.exists():
     st.error(f"File Knowledge Base tidak ditemukan: {KB_PATH}")
     st.stop()
 
 else:
-    # Memuat KB jika belum pernah dimuat
+    # Memuat KB hanya jika belum pernah dimuat pada sesi ini.
     if not st.session_state.kb_loaded or "sumber_kb" not in st.session_state:
         try:
             prolog = Prolog()
+            # Isi file dibaca sebagai teks untuk ditampilkan di kolom KB.
             sumber_kb = KB_PATH.read_text(encoding="utf-8")
+            # consult memuat fakta dan rules; catcherrors=True menangkap error sintaks.
             prolog.consult(str(KB_PATH), catcherrors=True)
+            # Daftar predikat wajib: memastikan KB yang dimuat lengkap dan tidak setengah jadi.
             required_predicates = (
                 "ruas/3",
                 "kapasitas/3",
@@ -40,6 +51,7 @@ else:
                 "gangguan_kapasitas/2",
                 "prioritas_hambatan_samping/2",
             )
+            # Mencari predikat wajib yang tidak ditemukan setelah consult.
             missing_predicates = [
                 predicate
                 for predicate in required_predicates
@@ -50,16 +62,19 @@ else:
                     "Predikat KB tidak termuat: " + ", ".join(missing_predicates)
                 )
 
+            # Simpan sumber KB dan objek Prolog agar rerun Streamlit memakai ulang.
             st.session_state.sumber_kb = sumber_kb
 
             st.session_state.prolog = prolog
             st.session_state.kb_loaded = True
 
         except Exception as e:
+            # Jika gagal, status dikembalikan agar aplikasi tidak memakai KB setengah jadi.
             st.session_state.prolog = None
             st.session_state.kb_loaded = False
             st.error(f"Gagal memuat Knowledge Base: {e}")
 
+# Tanpa KB yang berhasil dimuat, bagian bawah aplikasi tidak boleh dijalankan.
 if not st.session_state.kb_loaded:
     st.stop()
 
@@ -126,7 +141,8 @@ def tampilkan_hasil(result):
 
 
 # --- 3. TAMPILAN APLIKASI STREAMLIT ---
-st.title("Logic Programming GUI: Analisis Akses Lalu Lintas JIS (FOL)")
+# Judul halaman utama sesuai format EAS: "Analisis Inferensi Kebijakan Isu [Nama Isu]".
+st.title("Analisis Inferensi Kebijakan Isu Kepadatan Akses Konser JIS")
 st.markdown("---")
 
 col_kb, col_query = st.columns([1, 2])

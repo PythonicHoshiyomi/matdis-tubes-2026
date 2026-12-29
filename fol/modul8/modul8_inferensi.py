@@ -15,6 +15,31 @@ def muat_kb():
     prolog.consult(KB_FILE.as_posix(), catcherrors=True)
     return prolog
 
+def uji_q1(prolog):
+    # Pengujian Rule 1: ditutup_total
+    pengujian = [
+        ("ditutup_total(X, event2)", [{"X": "martadinata"}]),
+        ("ditutup_total(danau_sunter_barat, event2)", []),
+        ("kapasitas(X, event2, K)", [
+            {"X": "martadinata", "K": 0},
+            {"X": "danau_sunter_barat", "K": 600},
+        ]),
+        ("kapasitas(X, awal, K)", [
+            {"X": "martadinata", "K": 1500},
+            {"X": "danau_sunter_barat", "K": 1600},
+        ]),
+    ]
+
+    for query, prediksi in pengujian:
+        aktual = list(prolog.query(query))
+        print(f"{query} -> {aktual}")
+
+        if aktual != prediksi:
+            raise AssertionError(
+                f"Hasil berbeda dari prediksi {prediksi}"
+            )
+
+    print(f"Q1 dan pemeriksaan pendukung lulus ({len(pengujian)} uji).")
 
 def uji_q3(prolog):
     # Periksa premis dan hasil inferensi secara terpisah.
@@ -36,4 +61,7 @@ def uji_q3(prolog):
 
 
 if __name__ == "__main__":
-    uji_q3(muat_kb())
+    prolog = muat_kb()
+
+    uji_q1(prolog)
+    uji_q3(prolog)

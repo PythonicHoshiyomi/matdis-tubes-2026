@@ -1,5 +1,16 @@
 % Knowledge Base JIS - Upgraded (Integrasi Bagian Giza)
 % Sumber: case_22_konser_jis.yaml dan maxflow_case22.json
+%
+% ---------------------------------------------------------------------
+% KAMUS PREDIKAT BAGIAN DAVA (nama/jumlah argumen: arti)
+%   ruas/3      : ruas(Nama, SimpulAsal, SimpulTujuan)
+%   kapasitas/3 : kapasitas(Ruas, Skenario, KendaraanPerJam)
+%   max_flow/2  : max_flow(Skenario, KendaraanPerJam), hasil Max-Flow jaringan
+% Satuan   : kapasitas dan arus dalam kendaraan/jam.
+% Skenario : awal (tanpa gangguan), event1, event2 (event2 melanjutkan event1).
+% Catatan  : id data YAML mulai dari 0, sehingga 5 -> 21 berarti v06 -> v22
+%            dan 9 -> 8 berarti v10 -> v09.
+% ---------------------------------------------------------------------
 
 % F01-F02 | Fakta ruas jalan
 ruas(martadinata, v06, v22).
@@ -28,7 +39,18 @@ antrean_ojol(danau_sunter_barat, event2).
 % F14 | Cuplikan Min-Cut untuk Q4, bukan daftar seluruh ruas
 masuk_min_cut(danau_sunter_barat, event2).
 
-% ---- Slot Fakta Baru Dava (F15-F16) & Jocelyn ----
+% ---- Fakta Baru Dava (F15-F17): max_flow/2 ----
+% max_flow(Skenario, Nilai): arus maksimum jaringan V01 ke V22 per skenario.
+% Nilai berasal dari output/maxflow_case22.json (Ford-Fulkerson dan Dinic sama).
+% Penutupan V06 ke V22 (Event 1) menurunkan arus dari 4600 ke 3100.
+% Penyempitan V10 ke V09 (Event 2) menurunkan arus lagi menjadi 2800.
+max_flow(awal, 4600).
+max_flow(event1, 3100).
+max_flow(event2, 2800).
+% Usulan rule yang memakai max_flow (untuk Rule 7 atau Rule 8):
+%   aliran_turun(S) :- max_flow(awal, A), max_flow(S, B), B < A.
+
+% ---- Slot Fakta Baru Jocelyn ----
 
 % Fakta tambahan (Giza) | Asumsi kebijakan evaluasi (ambang penurunan kritis dalam %)
 % Penomoran sementara: sesuaikan dengan urutan final setelah Dava & Jocelyn masuk.
