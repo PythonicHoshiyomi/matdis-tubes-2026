@@ -50,7 +50,15 @@ max_flow(event2, 2800).
 % Usulan rule yang memakai max_flow (untuk Rule 7 atau Rule 8):
 %   aliran_turun(S) :- max_flow(awal, A), max_flow(S, B), B < A.
 
-% ---- Slot Fakta Baru Jocelyn ----
+% =====================================================
+% F18 - BAGIAN JOCELYN: Predikat dominasi_kendaraan
+% =====================================================
+% Predikat : dominasi_kendaraan(Ruas, Skenario)
+% Arti     : ruas didominasi kendaraan pribadi dan ojol
+% Argumen 1: nama ruas (atom)
+% Argumen 2: nama skenario (atom)
+% Sumber   : akar masalah Fishbone, asumsi simulasi
+dominasi_kendaraan(danau_sunter_barat, event2).
 
 % Fakta tambahan (Giza) | Asumsi kebijakan evaluasi (ambang penurunan kritis dalam %)
 % Penomoran sementara: sesuaikan dengan urutan final setelah Dava & Jocelyn masuk.
@@ -93,7 +101,23 @@ penurunan_kritis(X, S) :-
     ambang_penurunan_kritis(S, Persen),
     100 * (K0 - K1) >= Persen * K0.
 
-% ---- Slot Rule 7 (Jocelyn)
+
+% Rule 7 (Jocelyn): Ruas yang memerlukan pengaturan titik jemput ojol
+% Syarat 1: Terdapat antrean ojol pada ruas X di skenario S.
+% Syarat 2: Ruas X didominasi kendaraan pribadi dan ojol di skenario S.
+% Variabel X dan S harus sama pada kedua syarat.
+% Hasil yang diharapkan pada event2: X = danau_sunter_barat.
+%
+% Bentuk FOL:
+%   forall X, S (antrean_ojol(X, S) /\ dominasi_kendaraan(X, S)
+%                -> perlu_atur_ojol(X, S))
+%
+% Variabel:
+%   X = nama ruas jalan
+%   S = skenario gangguan
+perlu_atur_ojol(X, S) :-
+    antrean_ojol(X, S),
+    dominasi_kendaraan(X, S).
 
 
 % Rule 8 (Tania): Ruas yang kapasitasnya menurun tapi masih bisa dilewati (K > 0)
