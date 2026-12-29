@@ -60,8 +60,81 @@ def uji_q3(prolog):
     print(f"Q3 dan pemeriksaan pendukung lulus ({len(pengujian)} uji).")
 
 
+def uji_inferensi_tambahan(prolog):
+    # Pengujian tambahan untuk memenuhi ketentuan EAS.
+    # Setiap query dibandingkan dengan hasil yang diharapkan.
+
+    pengujian = [
+        # Q2: Ruas yang mengalami penurunan kapasitas
+        (
+            "Q2",
+            "kapasitas_menurun(X, event2)",
+            [{"X": "martadinata"}, {"X": "danau_sunter_barat"}],
+        ),
+
+        # Q4: Prioritas penanganan hambatan samping
+        (
+            "Q4",
+            "prioritas_hambatan_samping(X, event2)",
+            [{"X": "danau_sunter_barat"}],
+        ),
+
+        # Q5: Pengujian negatif penutupan total
+        (
+            "Q5",
+            "ditutup_total(danau_sunter_barat, event2)",
+            [],
+        ),
+
+        # Q6: Penurunan kapasitas kritis (Giza)
+        (
+            "Q6",
+            "penurunan_kritis(X, event2)",
+            [{"X": "martadinata"}, {"X": "danau_sunter_barat"}],
+        ),
+
+        # Q7: Pengaturan titik jemput ojol (Jocelyn)
+        (
+            "Q7",
+            "perlu_atur_ojol(X, event2)",
+            [{"X": "danau_sunter_barat"}],
+        ),
+
+        # Q8: Ruas menyempit yang masih aktif (Tania)
+        (
+            "Q8",
+            "ruas_menyempit_aktif(X, event2)",
+            [{"X": "danau_sunter_barat"}],
+        ),
+
+        # Query kustom: kapasitas ruas pada Event 2
+        (
+            "Kustom",
+            "kapasitas(X, event2, C)",
+            [
+                {"X": "martadinata", "C": 0},
+                {"X": "danau_sunter_barat", "C": 600},
+            ],
+        ),
+    ]
+
+    # Menjalankan setiap query dan memvalidasi hasilnya
+    for nomor, query, prediksi in pengujian:
+        aktual = list(prolog.query(query))
+        print(f"{nomor}: {query} -> {aktual}")
+
+        if aktual != prediksi:
+            raise AssertionError(
+                f"{nomor} gagal. Prediksi: {prediksi}, aktual: {aktual}"
+            )
+
+    print(f"Pengujian tambahan lulus ({len(pengujian)} uji).")
+
 if __name__ == "__main__":
     prolog = muat_kb()
 
     uji_q1(prolog)
     uji_q3(prolog)
+    uji_inferensi_tambahan(prolog)
+
+    print("\nSeluruh pengujian Q1-Q8 dan query kustom lulus.")
