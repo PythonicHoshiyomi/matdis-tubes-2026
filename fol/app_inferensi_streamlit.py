@@ -27,6 +27,29 @@ else:
             prolog = Prolog()
             sumber_kb = KB_PATH.read_text(encoding="utf-8")
             prolog.consult(str(KB_PATH), catcherrors=True)
+            required_predicates = (
+                "ruas/3",
+                "kapasitas/3",
+                "skenario/1",
+                "parkir_liar/2",
+                "antrean_ojol/2",
+                "masuk_min_cut/2",
+                "ditutup_total/2",
+                "kapasitas_menurun/2",
+                "hambatan_samping/2",
+                "gangguan_kapasitas/2",
+                "prioritas_hambatan_samping/2",
+            )
+            missing_predicates = [
+                predicate
+                for predicate in required_predicates
+                if not list(prolog.query(f"current_predicate({predicate})"))
+            ]
+            if missing_predicates:
+                raise RuntimeError(
+                    "Predikat KB tidak termuat: " + ", ".join(missing_predicates)
+                )
+
             st.session_state.sumber_kb = sumber_kb
 
             st.session_state.prolog = prolog
@@ -75,9 +98,32 @@ def run_query(query):
     """Jalankan query Prolog dan kembalikan hasil yang siap ditampilkan."""
     try:
         results = list(st.session_state.prolog.query(query))
-        return results if results else "Tidak ada solusi."
+        if not results:
+            return "TIDAK VALID"
+
+        output = ["VALID"]
+        for index, result in enumerate(results):
+            bindings = [f"{variable} = {value}" for variable, value in result.items()]
+            if bindings:
+                if len(results) > 1:
+                    output.append(f"Solusi {index + 1}:")
+                output.extend(bindings)
+        return "\n".join(output)
     except Exception as e:
+        if "syntax_error" in str(e):
+            return f"Kesalahan sintaks Prolog: {e}"
         return f"Query gagal: {e}"
+
+
+def tampilkan_hasil(result):
+    """Tampilkan hasil query dengan status yang sesuai."""
+    if result == "TIDAK VALID":
+        st.warning("TIDAK VALID — query tidak menemukan solusi.")
+    elif result.startswith(("Kesalahan sintaks Prolog:", "Query gagal:")):
+        st.error(result)
+    else:
+        st.success(result)
+
 
 # --- 3. TAMPILAN APLIKASI STREAMLIT ---
 st.title("Logic Programming GUI: Analisis Akses Lalu Lintas JIS (FOL)")
@@ -88,7 +134,6 @@ col_kb, col_query = st.columns([1, 2])
 with col_kb:
     st.header("Knowledge Base (KB)")
     # Jocelyn: tampilkan sumber yang sama dengan yang dimuat oleh Prolog.
-    st.success(f"{KB_PATH.name} berhasil dimuat.")
     st.code(st.session_state.sumber_kb, language="prolog", wrap_lines=True)
 
 with col_query:
@@ -104,15 +149,15 @@ with col_query:
             if st.button(f"UJI INFERENSI {i + 1}", key=f"btn_{i}"):
                 result = run_query(item["query"])
                 st.markdown(f"**Query:** `{item['query']}`")
-                st.markdown(f"**Hasil:** {result}")
+                st.markdown("**Hasil:**")
+                tampilkan_hasil(result)
 
     # Bagian Tania: kolom query kustom
     st.markdown("---")
     st.subheader("Uji Query Kustom")
-    custom_query = st.text_input(
-        "Masukkan Query Prolog Anda (cth: kapasitas(X, event2, C))"
-    )
+    custom_query = st.text_input("Masukkan Query Prolog Anda")
     if st.button("JALANKAN QUERY KUSTOM"):
         if custom_query:
             result = run_query(custom_query)
-            st.markdown(f"**Hasil Query Kustom:** {result}")
+            st.markdown("**Hasil Query Kustom:**")
+            tampilkan_hasil(result)

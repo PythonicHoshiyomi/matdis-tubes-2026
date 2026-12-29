@@ -13,3 +13,6 @@ openpyxl>=3.1.0
 
 # --- Optional/Development: Testing & Code Quality ---
 pytest>=7.0.0
+
+# --- Optional/Development: Interactive Web Application ---
+streamlit>=1.69.0
