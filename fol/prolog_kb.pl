@@ -93,4 +93,27 @@ penurunan_kritis(X, S) :-
     ambang_penurunan_kritis(S, Persen),
     100 * (K0 - K1) >= Persen * K0.
 
-% ---- Slot Rule 7 (Jocelyn) & Rule 8 (Tania) ----
+% ---- Slot Rule 7 (Jocelyn)
+
+
+% Rule 8 (Tania): Ruas yang kapasitasnya menurun tapi masih bisa dilewati (K > 0)
+% Dipakai untuk membedakan ruas yang menyempit parsial (danau_sunter_barat, 600)
+% dari ruas yang ditutup total (martadinata, 0) pada skenario event2.
+%
+% Bentuk FOL:
+%   forall X, S, K (kapasitas_menurun(X, S) /\ kapasitas(X, S, K) /\ K > 0
+%                   -> ruas_menyempit_aktif(X, S))
+%
+% Variabel:
+%   X = nama ruas jalan (misal: danau_sunter_barat, martadinata)
+%   S = nama skenario (awal, event1, event2)
+%   K = nilai kapasitas ruas pada skenario S (kendaraan/jam)
+%
+% Alur pengecekan:
+%   1. Cek apakah kapasitas ruas X pada skenario S turun dibanding awal.
+%   2. Ambil nilai kapasitas K pada skenario S.
+%   3. Pastikan K > 0 supaya ruas yang ditutup total tidak ikut masuk.
+ruas_menyempit_aktif(X, S) :-
+    kapasitas_menurun(X, S),
+    kapasitas(X, S, K),
+    K > 0.
