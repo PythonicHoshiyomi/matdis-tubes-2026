@@ -50,6 +50,8 @@ else:
                 "hambatan_samping/2",
                 "gangguan_kapasitas/2",
                 "prioritas_hambatan_samping/2",
+                "penurunan_kritis/2",
+                "ruas_menyempit_aktif/2",
             )
             # Mencari predikat wajib yang tidak ditemukan setelah consult.
             missing_predicates = [
@@ -78,7 +80,9 @@ else:
 if not st.session_state.kb_loaded:
     st.stop()
 
-# --- 2. DEFINISI INFERENSI/QUERY (Bagian Tania: 5 Tombol Q1-Q5) ---
+# Daftar query wajib yang ditampilkan sebagai tombol di Streamlit (Bagian Tania).
+# Q1-Q5 menguji rule dasar dan rantai 3 langkah, Q6 menguji Rule 6 (Giza),
+# sedangkan Q8 menguji Rule 8 (Tania). Q7 menyusul setelah Rule 7 (Jocelyn) masuk.
 inferensi_list = [
     {
         "nama": "Q1: Penutupan Total",
@@ -104,6 +108,21 @@ inferensi_list = [
         "nama": "Q5: Uji Negatif Penutupan Total",
         "query": "ditutup_total(danau_sunter_barat, event2)",
         "deskripsi": "Uji negatif: kapasitas Danau Sunter Barat adalah 600 (bukan 0), sehingga diharapkan tidak ada solusi.",
+    },
+    # Q6 (menguji Rule 6 - Giza): ruas yang turun >= 50% dari kapasitas awal pada event2.
+    {
+        "nama": "Q6: Penurunan Kapasitas Kritis",
+        "query": "penurunan_kritis(X, event2)",
+        "deskripsi": "Mencari ruas dengan penurunan kapasitas >= 50% dibanding kondisi awal pada Event 2.",
+    },
+    # Q7 menyusul setelah Rule 7 (Jocelyn) ditambahkan ke prolog_kb.pl.
+
+    # Q8 (Tania): menguji rule ruas_menyempit_aktif(X, S) pada event2.
+    # Hasil diharapkan: X = danau_sunter_barat (turun ke 600, masih > 0).
+    {
+        "nama": "Q8: Ruas Menyempit Masih Aktif",
+        "query": "ruas_menyempit_aktif(X, event2)",
+        "deskripsi": "Mencari ruas yang kapasitasnya turun pada Event 2 namun masih dapat dilalui (K > 0).",
     },
 ]
 
@@ -154,7 +173,7 @@ with col_kb:
 
 with col_query:
     st.header("Uji Inferensi Rantai Penalaran (FOL)")
-    st.info("Pilih salah satu dari 5 Inferensi (Q1–Q5) yang telah dirancang:")
+    st.info(f"Pilih salah satu dari {len(inferensi_list)} Inferensi yang telah dirancang:")
 
     # Bagian Tania: 5 tombol Q1-Q5
     for i, item in enumerate(inferensi_list):
