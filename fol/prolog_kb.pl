@@ -47,8 +47,12 @@ masuk_min_cut(danau_sunter_barat, event2).
 max_flow(awal, 4600).
 max_flow(event1, 3100).
 max_flow(event2, 2800).
-% Usulan rule yang memakai max_flow (untuk Rule 7 atau Rule 8):
-%   aliran_turun(S) :- max_flow(awal, A), max_flow(S, B), B < A.
+
+% Catatan: max_flow/2 menyimpan hasil simulasi arus maksimum
+% jaringan untuk setiap skenario.
+% Data ini digunakan sebagai informasi pendukung analisis
+% perubahan arus jaringan, bukan sebagai premis delapan
+% aturan inferensi dalam Knowledge Base.
 
 % =====================================================
 % F18 - BAGIAN JOCELYN: Predikat dominasi_kendaraan
@@ -60,8 +64,9 @@ max_flow(event2, 2800).
 % Sumber   : akar masalah Fishbone, asumsi simulasi
 dominasi_kendaraan(danau_sunter_barat, event2).
 
-% Fakta tambahan (Giza) | Asumsi kebijakan evaluasi (ambang penurunan kritis dalam %)
-% Penomoran sementara: sesuaikan dengan urutan final setelah Dava & Jocelyn masuk.
+% F19-F20 | Ambang penurunan kapasitas kritis
+% Menentukan persentase minimum penurunan kapasitas
+% dibandingkan dengan kondisi awal.
 ambang_penurunan_kritis(event1, 50).
 ambang_penurunan_kritis(event2, 50).
 
@@ -101,7 +106,6 @@ penurunan_kritis(X, S) :-
     ambang_penurunan_kritis(S, Persen),
     100 * (K0 - K1) >= Persen * K0.
 
-
 % Rule 7 (Jocelyn): Ruas yang memerlukan pengaturan titik jemput ojol
 % Syarat 1: Terdapat antrean ojol pada ruas X di skenario S.
 % Syarat 2: Ruas X didominasi kendaraan pribadi dan ojol di skenario S.
@@ -118,7 +122,6 @@ penurunan_kritis(X, S) :-
 perlu_atur_ojol(X, S) :-
     antrean_ojol(X, S),
     dominasi_kendaraan(X, S).
-
 
 % Rule 8 (Tania): Ruas yang kapasitasnya menurun tapi masih bisa dilewati (K > 0)
 % Dipakai untuk membedakan ruas yang menyempit parsial (danau_sunter_barat, 600)
